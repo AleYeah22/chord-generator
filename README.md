@@ -2,6 +2,8 @@
 
 Generate chord progressions, listen to them, and tweak them. It is plain HTML, CSS and JS, with no install and no internet needed.
 
+![Chord Progression Generator showing a D major progression with per-chord lengths, the piano view and an A chord on the guitar diagram](docs/screenshot.png)
+
 ## Run
 Double-click `index.html`, or open it in any modern browser.
 
