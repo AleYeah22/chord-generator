@@ -4,8 +4,13 @@ Generate chord progressions, listen to them, and tweak them. It is plain HTML, C
 
 ![Chord Progression Generator showing a D major progression with per-chord lengths, the piano view and an A chord on the guitar diagram](docs/screenshot.png)
 
-## Run
-Double-click `index.html`, or open it in any modern browser.
+## Download & run
+1. Go to the [latest release](https://github.com/AleYeah22/chord-generator/releases/latest) and download **`chord-generator.html`**.
+2. Double-click it. It opens in your browser and works offline.
+
+You can also clone the repo and open `index.html`.
+
+To build the release files yourself, run `python3 tools/build.py`. They are written to `dist/`.
 
 ## Features
 - Random key, or a key you pick, in Major or Minor.
