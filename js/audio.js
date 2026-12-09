@@ -36,8 +36,50 @@
         wet.connect(master);
         this.bus = bus;
       }
-      if (this.ctx.state === 'suspended') this.ctx.resume();
+      // iOS uses 'interrupted' as well as 'suspended'; resume from anything but running.
+      if (this.ctx.state !== 'running') this.ctx.resume().catch(() => {});
       return this.ctx;
+    },
+
+    /**
+     * iOS: Web Audio is muted by the ring/silent switch, and the context only
+     * starts inside a user gesture. Mark the page as media playback (Safari 16.4+),
+     * or on older iOS play a silent <audio> element, which does the same thing.
+     */
+    unlock() {
+      const nav = global.navigator;
+      if (nav.audioSession) {
+        try { nav.audioSession.type = 'playback'; } catch (e) { /* ignore */ }
+      } else if (!this._silentEl && /iPad|iPhone|iPod|Macintosh/.test(nav.userAgent) && 'ontouchend' in document) {
+        const el = (this._silentEl = document.createElement('audio'));
+        el.setAttribute('playsinline', '');
+        el.setAttribute('x-webkit-airplay', 'deny');
+        el.loop = true;
+        el.src = this._silentWav();
+        el.play().catch(() => {});
+      }
+      const ctx = this.ensure();
+      // A one-sample buffer played inside the gesture fully unlocks output on iOS.
+      const src = ctx.createBufferSource();
+      src.buffer = ctx.createBuffer(1, 1, ctx.sampleRate);
+      src.connect(ctx.destination);
+      src.start(0);
+    },
+
+    _silentWav() {
+      const n = 4410, rate = 44100; // 0.1 s of silence, 8-bit mono
+      const b = new Uint8Array(44 + n);
+      const dv = new DataView(b.buffer);
+      const str = (o, s) => { for (let i = 0; i < s.length; i++) b[o + i] = s.charCodeAt(i); };
+      str(0, 'RIFF'); dv.setUint32(4, 36 + n, true); str(8, 'WAVEfmt ');
+      dv.setUint32(16, 16, true); dv.setUint16(20, 1, true); dv.setUint16(22, 1, true);
+      dv.setUint32(24, rate, true); dv.setUint32(28, rate, true);
+      dv.setUint16(32, 1, true); dv.setUint16(34, 8, true);
+      str(36, 'data'); dv.setUint32(40, n, true);
+      b.fill(128, 44);
+      let bin = '';
+      b.forEach((x) => { bin += String.fromCharCode(x); });
+      return 'data:audio/wav;base64,' + btoa(bin);
     },
 
     _impulse(ctx, secs, decay) {
@@ -221,6 +263,16 @@
       });
     },
   };
+
+  // Unlock on the first touch/click, and resume after iOS suspends the page in the background.
+  const unlockOnce = () => {
+    Engine.unlock();
+    ['touchend', 'click', 'keydown'].forEach((ev) => global.removeEventListener(ev, unlockOnce, true));
+  };
+  ['touchend', 'click', 'keydown'].forEach((ev) => global.addEventListener(ev, unlockOnce, true));
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden && Engine.ctx && Engine.ctx.state !== 'running') Engine.ctx.resume().catch(() => {});
+  });
 
   global.AudioEngine = Engine;
 })(window);
