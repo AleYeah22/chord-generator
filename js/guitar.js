@@ -130,7 +130,7 @@
         parts.push(`<circle cx="${x(s)}" cy="${y(fr)}" r="8" class="g-dot"/>`);
       }
     });
-    return `<svg viewBox="0 0 ${W} ${H}" class="g-svg" role="img" aria-label="Guitar chord diagram">${parts.join('')}</svg>`;
+    return `<svg viewBox="0 0 ${W} ${H}" class="g-svg" role="img" aria-label="${global.I18n ? global.I18n.t('guitarAria') : 'Guitar chord diagram'}">${parts.join('')}</svg>`;
   }
 
   /** Tab-style text, e.g. "x32010". Frets ≥10 are separated by dashes. */

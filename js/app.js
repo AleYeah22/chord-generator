@@ -7,6 +7,8 @@
   const M = window.MidiExport;
 
   const Gt = window.Guitar;
+  const I = window.I18n;
+  const t = (key, vars, fallback) => I.t(key, vars, fallback);
 
   const STORE = 'chordgen.v1';
   const SAVES_STORE = 'chordgen.saves.v1';
@@ -114,11 +116,11 @@
   // Chord lengths in beats (4 beats = 1 bar).
   const DURATIONS = [1, 2, 3, 4, 6, 8, 12, 16];
   function durLabel(b) {
-    if (b < 4) return b === 1 ? '1 beat' : `${b} beats`;
+    if (b < 4) return b === 1 ? t('beat1') : t('beats', { n: b });
     const bars = b / 4;
-    if (Number.isInteger(bars)) return bars === 1 ? '1 bar' : `${bars} bars`;
-    if (b % 2 === 0) return `${Math.floor(bars)}½ bars`;
-    return `${b} beats`;
+    if (Number.isInteger(bars)) return bars === 1 ? t('bar1') : t('bars', { n: bars });
+    if (b % 2 === 0) return t('barsHalf', { n: Math.floor(bars) });
+    return t('beats', { n: b });
   }
   const beatsOf = (c) => c.beats || settings.beats;
 
@@ -127,9 +129,9 @@
     const bars = Math.floor(total / 4);
     const rest = total % 4;
     const parts = [];
-    if (bars) parts.push(bars === 1 ? '1 bar' : `${bars} bars`);
-    if (rest) parts.push(rest === 1 ? '1 beat' : `${rest} beats`);
-    el.totalLen.textContent = '· total ' + parts.join(' + ');
+    if (bars) parts.push(bars === 1 ? t('bar1') : t('bars', { n: bars }));
+    if (rest) parts.push(rest === 1 ? t('beat1') : t('beats', { n: rest }));
+    el.totalLen.textContent = t('total', { t: parts.join(' + ') });
   }
 
   function setChordBeats(i, beats) {
@@ -173,14 +175,14 @@
     el.scaleSel.innerHTML = '';
     Object.entries(T.SCALES).forEach(([k, s]) => {
       if (s.advanced && !settings.advanced) return;
-      el.scaleSel.add(new Option(s.name, k));
+      el.scaleSel.add(new Option(t('scale.' + k, null, s.name), k));
     });
     if (T.SCALES[settings.scale].advanced && !settings.advanced) settings.scale = 'major';
     el.scaleSel.value = settings.scale;
   }
 
   function renderKey() {
-    el.keyDisplay.innerHTML = `${T.keyName(state.tonic, state.scale)}${settings.key === 'random' ? '<small>random</small>' : ''}`;
+    el.keyDisplay.innerHTML = `${T.keyName(state.tonic, state.scale)}${settings.key === 'random' ? `<small>${t('randomSmall')}</small>` : ''}`;
     renderMidiHint();
   }
 
@@ -191,24 +193,24 @@
       const card = document.createElement('div');
       card.className = 'card' + (c.locked ? ' locked' : '') + (i === state.playIndex ? ' playing' : '');
       card.dataset.i = i;
-      card.title = 'Click to hear';
+      card.title = t('clickToHear');
       card.innerHTML = `
         <div class="card-top">
           <span class="roman">${info.roman}</span>
-          ${info.tag ? `<span class="tag ${info.tag}">${info.tag === 'secondary' ? 'secondary' : 'borrowed'}</span>` : `<span class="idx">${i + 1}</span>`}
+          ${info.tag ? `<span class="tag ${info.tag}">${info.tag === 'secondary' ? t('tagSecondary') : t('tagBorrowed')}</span>` : `<span class="idx">${i + 1}</span>`}
         </div>
         <div class="name">${info.name}</div>
-        <label class="dur ${c.beats ? 'custom' : ''}" title="How long this chord plays">
+        <label class="dur ${c.beats ? 'custom' : ''}" title="${t('durTitle')}">
           ${ICONS.clock}
-          <select data-act="dur" aria-label="Chord ${i + 1} length">
-            <option value="">Default (${durLabel(settings.beats)})</option>
+          <select data-act="dur" aria-label="${t('durAria', { n: i + 1 })}">
+            <option value="">${t('durDefault', { d: durLabel(settings.beats) })}</option>
             ${DURATIONS.map((b) => `<option value="${b}" ${c.beats === b ? 'selected' : ''}>${durLabel(b)}</option>`).join('')}
           </select>
         </label>
         <div class="card-actions">
-          <button class="icon-btn lock ${c.locked ? 'active' : ''}" data-act="lock" title="${c.locked ? 'Unlock' : 'Lock (keep when regenerating)'}">${c.locked ? ICONS.lock : ICONS.unlock}</button>
-          <button class="icon-btn" data-act="reroll" title="Re-roll this chord">${ICONS.dice}</button>
-          <button class="icon-btn" data-act="edit" title="Edit chord">${ICONS.edit}</button>
+          <button class="icon-btn lock ${c.locked ? 'active' : ''}" data-act="lock" title="${c.locked ? t('unlock') : t('lock')}">${c.locked ? ICONS.lock : ICONS.unlock}</button>
+          <button class="icon-btn" data-act="reroll" title="${t('reroll')}">${ICONS.dice}</button>
+          <button class="icon-btn" data-act="edit" title="${t('editChord')}">${ICONS.edit}</button>
         </div>`;
       el.cards.appendChild(card);
     });
@@ -250,7 +252,7 @@
     el.gName.textContent = T.chordName(sh.chord, sh.flats);
     const list = Gt.fingerings(sh.chord);
     if (!list.length) {
-      el.gDiagram.innerHTML = '<p class="saves-empty">No playable shape found</p>';
+      el.gDiagram.innerHTML = `<p class="saves-empty">${t('noShape')}</p>`;
       el.gTab.textContent = '';
       el.gCount.textContent = '';
       return;
@@ -258,7 +260,7 @@
     const idx = (settings.guitarAlt[guitarKey(sh.chord)] || 0) % list.length;
     el.gDiagram.innerHTML = Gt.diagram(list[idx]);
     el.gTab.textContent = Gt.tab(list[idx]);
-    el.gCount.textContent = `shape ${idx + 1}/${list.length}`;
+    el.gCount.textContent = t('shape', { i: idx + 1, n: list.length });
   }
 
   function cycleGuitar(dir) {
@@ -367,12 +369,12 @@
   function updatePlayUI() {
     const on = A.playing;
     el.playBtn.classList.toggle('playing', on);
-    el.playLabel.textContent = on ? 'Stop' : 'Play';
+    el.playLabel.textContent = on ? t('stop') : t('play');
     el.savesList.querySelectorAll('.save-row').forEach((row) => {
       const mine = on && row.dataset.id === playSource;
       row.classList.toggle('playing', mine);
       const b = row.querySelector('[data-act="play"]');
-      if (b) b.innerHTML = mine ? `${ICONS.stop}<span>Stop</span>` : `${ICONS.play}<span>Play</span>`;
+      if (b) b.innerHTML = mine ? `${ICONS.stop}<span>${t('stop')}</span>` : `${ICONS.play}<span>${t('play')}</span>`;
     });
   }
 
@@ -400,7 +402,7 @@
   // ---------- editor ----------
   function openEditor(i) {
     state.editIndex = i;
-    el.edTitle.textContent = `Edit chord ${i + 1}`;
+    el.edTitle.textContent = t('editChordN', { n: i + 1 });
     el.edRoot.innerHTML = '';
     for (let pc = 0; pc < 12; pc++) el.edRoot.add(new Option(T.noteName(pc, flats()), pc));
     fillEditor();
@@ -441,8 +443,8 @@
   function renderMidiHint() {
     el.midiSeventhsWrap.hidden = !settings.midiChords;
     el.midiHint.textContent = settings.midiChords
-      ? `Keys in ${T.keyName(state.tonic, state.scale)} play their chord · other keys are silent`
-      : 'Keys play single notes';
+      ? t('midiHintChords', { key: T.keyName(state.tonic, state.scale) })
+      : t('midiHintNotes');
   }
 
   function midiChordFor(note) {
@@ -516,24 +518,34 @@
     }
   }
 
+  // MIDI status line, kept as a key so it can be re-translated.
+  let midiStatus = { key: MI.supported ? 'midiNotConnected' : 'midiUnavailable' };
+  let midiDevices = null; // last device list, once connected
+  function setMidiStatus(key) {
+    midiStatus = { key };
+    el.midiStatus.textContent = t(key);
+  }
+
   function renderMidiDevices(list) {
-    const names = list.map((i) => i.name || 'MIDI device');
+    midiDevices = list;
+    midiStatus = { devices: true };
+    const names = list.map((i) => i.name || t('midiDevice'));
     el.midiOpts.hidden = !names.length;
     el.midiConnect.classList.toggle('connected', names.length > 0);
-    el.midiConnectLabel.textContent = names.length ? 'MIDI connected' : 'Connect MIDI keyboard';
+    el.midiConnectLabel.textContent = names.length ? t('midiConnected') : t('midiConnect');
     el.midiStatus.textContent = names.length
       ? names.join(', ')
-      : 'No MIDI device found. Plug one in; it will be picked up automatically.';
+      : t('midiNoDevice');
     if (!names.length) [...live.held.keys()].forEach(releaseLive);
   }
 
   async function connectMidi() {
     A.ensure(); // this click unlocks audio so key presses can make sound
     if (!MI.supported) {
-      el.midiStatus.textContent = 'This browser has no Web MIDI support. Try Chrome, Edge or Brave.';
+      setMidiStatus('midiNoSupport');
       return;
     }
-    el.midiStatus.textContent = 'Connecting…';
+    setMidiStatus('midiConnecting');
     try {
       MI.onNoteOn = midiNoteOn;
       MI.onNoteOff = midiNoteOff;
@@ -541,7 +553,7 @@
       MI.onDevices = renderMidiDevices;
       await MI.connect();
     } catch (e) {
-      el.midiStatus.textContent = 'MIDI access was blocked. Allow MIDI for this page in your browser settings.';
+      setMidiStatus('midiBlocked');
     }
   }
 
@@ -566,7 +578,7 @@
   const findSave = (id) => state.saves.find((s) => s.id === id);
 
   function saveCurrent() {
-    const name = el.saveName.value.trim() || `Progression ${state.saves.length + 1}`;
+    const name = el.saveName.value.trim() || t('progressionN', { n: state.saves.length + 1 });
     state.saves.push({
       id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
       name,
@@ -578,7 +590,7 @@
     renderSaves();
     el.saveName.value = '';
     el.saveName.blur();
-    toast(`Saved “${name}”`);
+    toast(t('saved', { name }));
   }
 
   function snapshot() {
@@ -603,7 +615,7 @@
     const before = snapshot();
     if (playSource === id) stopPlayback();
     restore({ tonic: s.tonic, scale: s.scale, chords: s.chords.map((c) => ({ ...c, locked: false })) });
-    toast(`Loaded “${s.name}”`, () => restore(before));
+    toast(t('loaded', { name: s.name }), () => restore(before));
   }
 
   function deleteSave(id) {
@@ -613,7 +625,7 @@
     const [removed] = state.saves.splice(idx, 1);
     persistSaves();
     renderSaves();
-    toast(`Deleted “${removed.name}”`, () => {
+    toast(t('deleted', { name: removed.name }), () => {
       state.saves.splice(Math.min(idx, state.saves.length), 0, removed);
       persistSaves();
       renderSaves();
@@ -682,7 +694,7 @@
 
   function renderSaves() {
     if (!state.saves.length) {
-      el.savesList.innerHTML = '<p class="saves-empty">Nothing saved yet. Name the current progression (e.g. “Verse”) and click <b>Save current</b>, then generate the next section.</p>';
+      el.savesList.innerHTML = `<p class="saves-empty">${t('savesEmpty')}</p>`;
       return;
     }
     el.savesList.innerHTML = '';
@@ -693,17 +705,17 @@
       row.dataset.id = s.id;
       row.innerHTML = `
         <div class="save-meta">
-          <span class="save-name" data-act="rename" title="Click to rename">${esc(s.name)}</span>
-          <span class="save-key">${T.keyName(s.tonic, s.scale)} · ${s.chords.length} chords</span>
+          <span class="save-name" data-act="rename" title="${t('renameTitle')}">${esc(s.name)}</span>
+          <span class="save-key">${T.keyName(s.tonic, s.scale)} · ${t('nChords', { n: s.chords.length })}</span>
         </div>
         <div class="save-chords">
-          ${s.chords.map((c, i) => `<button class="chip" data-act="chip" data-i="${i}" title="Hear it">${T.chordName(c, fl)}</button>`).join('')}
+          ${s.chords.map((c, i) => `<button class="chip" data-act="chip" data-i="${i}" title="${t('hearIt')}">${T.chordName(c, fl)}</button>`).join('')}
         </div>
         <div class="save-actions">
-          <button class="btn sm play-save" data-act="play" title="Play this progression">${ICONS.play}<span>Play</span></button>
-          <button class="btn sm" data-act="midi" title="Download as a MIDI file">${ICONS.load}<span>MIDI</span></button>
-          <button class="btn sm" data-act="load" title="Open in the editor above">${ICONS.open}<span>Load</span></button>
-          <button class="icon-btn danger" data-act="delete" title="Delete">${ICONS.trash}</button>
+          <button class="btn sm play-save" data-act="play" title="${t('playThis')}">${ICONS.play}<span>${t('play')}</span></button>
+          <button class="btn sm" data-act="midi" title="${t('downloadMidi')}">${ICONS.load}<span>${t('midi')}</span></button>
+          <button class="btn sm" data-act="load" title="${t('loadTitle')}">${ICONS.open}<span>${t('load')}</span></button>
+          <button class="icon-btn danger" data-act="delete" title="${t('delete')}">${ICONS.trash}</button>
         </div>`;
       el.savesList.appendChild(row);
     });
@@ -727,10 +739,10 @@
       document.execCommand('copy');
       ta.remove();
     }
-    toast('Copied: ' + progressionText());
+    toast(t('copied', { text: progressionText() }));
   }
 
-  const asciiName = (str) => str.replace(/♭/g, 'b').replace(/♯/g, '#')
+  const asciiName = (str) => str.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/♭/g, 'b').replace(/♯/g, '#')
     .replace(/[–°ø]/g, (m) => ({ '–': '-', '°': 'dim', 'ø': 'hd' }[m]));
   const fileSafe = (str) => asciiName(str).replace(/[^\w#-]+/g, '-').replace(/^-+|-+$/g, '') || 'progression';
 
@@ -740,26 +752,27 @@
     M.download(voicings, {
       bpm: settings.bpm, beats: settings.beats, bass: settings.bass,
       name: asciiName(title ? `${title}: ${names}` : names),
-    }, `${fileSafe(title || 'progression')}-${fileSafe(T.keyName(tonic, scale))}.mid`);
+    }, `${fileSafe(title || 'progression')}-${fileSafe(T.keyName(tonic, scale, true))}.mid`);
   }
 
   function exportMidi() {
     downloadMidi(state.chords, state.voicings, state.tonic, state.scale, null);
-    toast('MIDI downloaded');
+    toast(t('midiDownloaded'));
   }
 
   function exportSaveMidi(id) {
     const s = findSave(id);
     if (!s) return;
     downloadMidi(s.chords, voicingsFor(s.chords), s.tonic, s.scale, s.name);
-    toast(`MIDI downloaded: “${s.name}”`);
+    toast(t('midiDownloadedName', { name: s.name }));
   }
 
   // ---------- init ----------
   function initControls() {
-    el.keySel.add(new Option('Random', 'random'));
+    el.keySel.add(new Option(t('random'), 'random'));
     T.KEY_LABELS.forEach((lbl, pc) => el.keySel.add(new Option(lbl, pc)));
-    Object.entries(T.QUALITIES).forEach(([k, q]) => el.edQuality.add(new Option(`${q.label}${q.suffix ? ` (${q.suffix})` : ''}`, k)));
+    Object.keys(T.QUALITIES).forEach((k) => el.edQuality.add(new Option('', k)));
+    labelQualities();
 
     el.keySel.value = settings.key;
     el.lengthSel.value = settings.length;
@@ -768,6 +781,8 @@
     el.bpm.value = settings.bpm;
     el.bpmVal.textContent = settings.bpm;
     DURATIONS.forEach((b) => el.beatsSel.add(new Option(durLabel(b), b)));
+    el.playLabel.textContent = t('play');
+    el.midiConnectLabel.textContent = t('midiConnect');
     el.beatsSel.value = settings.beats;
     el.patternSel.value = settings.pattern;
     el.loopToggle.checked = settings.loop;
@@ -822,7 +837,7 @@
     el.midiSevenths.checked = settings.midiSevenths;
     el.midiChordsToggle.onchange = () => { settings.midiChords = el.midiChordsToggle.checked; save(); renderMidiHint(); };
     el.midiSevenths.onchange = () => { settings.midiSevenths = el.midiSevenths.checked; save(); };
-    if (!MI.supported) el.midiStatus.textContent = 'Not available in this browser (try Chrome, Edge or Brave)';
+    setMidiStatus(midiStatus.key);
 
     el.gPrev.onclick = () => cycleGuitar(-1);
     el.gNext.onclick = () => cycleGuitar(1);
@@ -857,6 +872,32 @@
       else if (/^[1-8]$/.test(e.key) && +e.key <= state.chords.length) audition(+e.key - 1);
     });
   }
+
+  function labelQualities() {
+    [...el.edQuality.options].forEach((o) => {
+      const q = T.QUALITIES[o.value];
+      o.text = `${t('quality.' + o.value, null, q.label)}${q.suffix ? ` (${q.suffix})` : ''}`;
+    });
+  }
+
+  /** Re-translate everything the script wrote, after the language switch is used. */
+  function relabel() {
+    el.keySel.options[0].text = t('random');
+    populateScaleSelect();
+    labelQualities();
+    [...el.beatsSel.options].forEach((o) => { o.text = durLabel(+o.value); });
+    render();
+    renderSaves();
+    renderGuitar();
+    updatePlayUI();
+    if (midiStatus.devices) renderMidiDevices(midiDevices);
+    else {
+      setMidiStatus(midiStatus.key);
+      el.midiConnectLabel.textContent = t('midiConnect');
+    }
+    if (el.editor.open) el.edTitle.textContent = t('editChordN', { n: state.editIndex + 1 });
+  }
+  I.onChange(relabel);
 
   const restored = load();
   loadSaves();

@@ -4,6 +4,9 @@ Generate chord progressions, listen to them, and tweak them. It is plain HTML, C
 
 ![Chord Progression Generator showing a D major progression with per-chord lengths, the piano view and an A chord on the guitar diagram](docs/screenshot.png)
 
+## Use it online
+Open **https://aleyeah22.github.io/chord-generator/** in any browser, including on your phone. On iPhone, tap Share → *Add to Home Screen* to get an app icon.
+
 ## Download & run
 1. Go to the [latest release](https://github.com/AleYeah22/chord-generator/releases/latest) and download **`chord-generator.html`**.
 2. Double-click it. It opens in your browser and works offline.
@@ -28,6 +31,8 @@ To build the release files yourself, run `python3 tools/build.py`. They are writ
 - **Saved progressions:** name and save sections such as Verse, Chorus or Bridge. Each one has **Play**, **MIDI** (download), **Load** (open it in the editor) and **Delete** buttons. Click a name to rename it. Load and delete can be undone.
 - **MIDI keyboard:** click *Connect MIDI keyboard* to play the synth from a hardware keyboard (velocity and the sustain pedal work). Turn on **MIDI Chords** and each key in the current scale plays its chord: in C Major, A plays Am and G plays G. Turn on *7th chords* for 7ths. This needs Chrome, Edge or Brave, because Safari has no Web MIDI support.
 - Export the progression as a MIDI file to drag into your DAW, or copy the chord names.
+- **English and Spanish:** the page follows your browser's language. Switch with *English | Español* at the bottom of the page.
+- Works on phones: sound plays even with the iPhone's silent switch on, and the piano shows 3 octaves on small screens.
 - Shortcuts: `Space` plays or stops, `G` generates, and `1`–`8` play a single chord.
 
 ## Host it
@@ -43,6 +48,7 @@ Upload the folder as-is to any static host:
 - `js/keyboard.js`: the piano view
 - `js/guitar.js`: guitar shape finder and diagrams
 - `js/midiinput.js`: MIDI keyboard input
+- `js/i18n.js`: English and Spanish text, and language detection
 - `js/app.js`: UI and state
 
 ## License

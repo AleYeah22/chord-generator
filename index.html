@@ -10,23 +10,23 @@
   <main class="app">
     <header class="top">
       <div>
-        <h1>Chord Progression Generator</h1>
-        <p class="sub">Generate, listen, tweak. <span class="hint">Space = play/stop · G = generate · 1–8 = hear a chord</span></p>
+        <h1 data-i18n="title">Chord Progression Generator</h1>
+        <p class="sub"><span data-i18n="sub">Generate, listen, tweak.</span> <span class="hint" data-i18n="hint">Space = play/stop · G = generate · 1–8 = hear a chord</span></p>
       </div>
-      <div class="key-display" id="keyDisplay" title="Key of the current progression">—</div>
+      <div class="key-display" id="keyDisplay" data-i18n-title="keyDisplayTitle" title="Key of the current progression">—</div>
     </header>
 
     <section class="panel controls">
       <label class="field">
-        <span>Key</span>
+        <span data-i18n="key">Key</span>
         <select id="keySel"></select>
       </label>
       <label class="field">
-        <span>Scale</span>
+        <span data-i18n="scale">Scale</span>
         <select id="scaleSel"></select>
       </label>
       <label class="field">
-        <span>Chords</span>
+        <span data-i18n="chords">Chords</span>
         <select id="lengthSel">
           <option value="3">3</option>
           <option value="4">4</option>
@@ -38,27 +38,27 @@
       <label class="switch">
         <input type="checkbox" id="advToggle">
         <span class="slider"></span>
-        <span class="switch-label">Advanced</span>
+        <span class="switch-label" data-i18n="advanced">Advanced</span>
       </label>
-      <button class="btn primary" id="genBtn" title="Generate (G)">
+      <button class="btn primary" id="genBtn" data-i18n-title="generateTitle" title="Generate (G)">
         <svg viewBox="0 0 24 24"><path d="M16 3h5v5M4 20L21 3M21 16v5h-5M15 15l6 6M4 4l5 5" /></svg>
-        Generate
+        <span data-i18n="generate">Generate</span>
       </button>
     </section>
 
     <section class="panel advanced" id="advPanel" hidden>
-      <span class="adv-title">Advanced options</span>
-      <label class="check"><input type="checkbox" id="featExt"> 7ths &amp; 9ths</label>
-      <label class="check"><input type="checkbox" id="featSus"> Sus / add9 / 6ths</label>
-      <label class="check"><input type="checkbox" id="featBorrowed"> Borrowed chords</label>
-      <label class="check"><input type="checkbox" id="featSecondary"> Secondary dominants</label>
-      <span class="adv-note">Modes and exotic scales are now in the Scale menu.</span>
+      <span class="adv-title" data-i18n="advTitle">Advanced options</span>
+      <label class="check"><input type="checkbox" id="featExt"> <span data-i18n="featExt">7ths &amp; 9ths</span></label>
+      <label class="check"><input type="checkbox" id="featSus"> <span data-i18n="featSus">Sus / add9 / 6ths</span></label>
+      <label class="check"><input type="checkbox" id="featBorrowed"> <span data-i18n="featBorrowed">Borrowed chords</span></label>
+      <label class="check"><input type="checkbox" id="featSecondary"> <span data-i18n="featSecondary">Secondary dominants</span></label>
+      <span class="adv-note" data-i18n="advNote">Modes and exotic scales are now in the Scale menu.</span>
     </section>
 
-    <section class="cards" id="cards" aria-label="Chord progression"></section>
+    <section class="cards" id="cards" data-i18n-aria-label="cardsAria" aria-label="Chord progression"></section>
 
     <section class="panel transport">
-      <button class="btn play" id="playBtn" title="Play / Stop (Space)">
+      <button class="btn play" id="playBtn" data-i18n-title="playTitle" title="Play / Stop (Space)">
         <svg class="icon-play" viewBox="0 0 24 24"><path d="M7 4l13 8-13 8z" /></svg>
         <svg class="icon-stop" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="1" /></svg>
         <span id="playLabel">Play</span>
@@ -68,37 +68,37 @@
         <input type="range" id="bpm" min="50" max="180" step="1">
       </label>
       <label class="field inline">
-        <span>Default length <em class="total" id="totalLen"></em></span>
-        <select id="beatsSel" title="Length of chords set to “Default”; each chord card can override it"></select>
+        <span><span data-i18n="defaultLength">Default length</span> <em class="total" id="totalLen"></em></span>
+        <select id="beatsSel" data-i18n-title="beatsTitle" title="Length of chords set to “Default”; each chord card can override it"></select>
       </label>
       <label class="field inline">
-        <span>Pattern</span>
+        <span data-i18n="pattern">Pattern</span>
         <select id="patternSel">
-          <option value="block">Sustained</option>
-          <option value="pulse">Pulse</option>
-          <option value="arp">Arpeggio</option>
+          <option value="block" data-i18n="patBlock">Sustained</option>
+          <option value="pulse" data-i18n="patPulse">Pulse</option>
+          <option value="arp" data-i18n="patArp">Arpeggio</option>
         </select>
       </label>
-      <label class="check"><input type="checkbox" id="loopToggle"> Loop</label>
-      <label class="check"><input type="checkbox" id="bassToggle"> Bass</label>
+      <label class="check"><input type="checkbox" id="loopToggle"> <span data-i18n="loop">Loop</span></label>
+      <label class="check"><input type="checkbox" id="bassToggle"> <span data-i18n="bass">Bass</span></label>
       <div class="spacer"></div>
-      <button class="btn" id="copyBtn" title="Copy chord names">Copy</button>
-      <button class="btn" id="midiBtn" title="Download as MIDI file">Export MIDI</button>
+      <button class="btn" id="copyBtn" data-i18n="copy" data-i18n-title="copyTitle" title="Copy chord names">Copy</button>
+      <button class="btn" id="midiBtn" data-i18n="exportMidi" data-i18n-title="exportMidiTitle" title="Download as MIDI file">Export MIDI</button>
     </section>
 
     <section class="panel midi-panel">
-      <button class="btn" id="midiConnect" title="Use a MIDI keyboard to play the synth">
+      <button class="btn" id="midiConnect" data-i18n-title="midiConnectTitle" title="Use a MIDI keyboard to play the synth">
         <svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M8 12v7M12 12v7M16 12v7"/><path d="M6.5 5v7h3V5M14.5 5v7h3V5"/></svg>
         <span id="midiConnectLabel">Connect MIDI keyboard</span>
       </button>
       <span class="midi-status" id="midiStatus">Not connected</span>
       <div class="midi-opts" id="midiOpts" hidden>
-        <label class="switch" title="Each key plays the chord built on that note of the current scale">
+        <label class="switch" data-i18n-title="midiChordsTitle" title="Each key plays the chord built on that note of the current scale">
           <input type="checkbox" id="midiChordsToggle">
           <span class="slider"></span>
-          <span class="switch-label">MIDI Chords</span>
+          <span class="switch-label" data-i18n="midiChords">MIDI Chords</span>
         </label>
-        <label class="check" id="midiSeventhsWrap"><input type="checkbox" id="midiSevenths"> 7th chords</label>
+        <label class="check" id="midiSeventhsWrap"><input type="checkbox" id="midiSevenths"> <span data-i18n="midiSevenths">7th chords</span></label>
         <span class="midi-hint" id="midiHint"></span>
       </div>
       <div class="midi-now" id="midiNow"></div>
@@ -107,27 +107,27 @@
     <section class="panel view-wrap">
       <div class="kb-col">
         <div id="keyboard"></div>
-        <div class="legend"><span class="dot on"></span> chord <span class="dot bass"></span> bass</div>
+        <div class="legend"><span class="dot on"></span> <span data-i18n="legendChord">chord</span> <span class="dot bass"></span> <span data-i18n="legendBass">bass</span></div>
       </div>
       <div class="guitar" id="guitar">
         <div class="g-head">
           <b id="gName">—</b>
-          <span class="g-tab" id="gTab" title="Strings low E → high E"></span>
+          <span class="g-tab" id="gTab" data-i18n-title="gTabTitle" title="Strings low E → high E"></span>
         </div>
         <div id="gDiagram" class="g-diagram"></div>
         <div class="g-nav">
-          <button class="icon-btn" id="gPrev" title="Previous shape" aria-label="Previous shape">‹</button>
+          <button class="icon-btn" id="gPrev" data-i18n-title="prevShape" data-i18n-aria-label="prevShape" title="Previous shape" aria-label="Previous shape">‹</button>
           <span id="gCount">shape 1/1</span>
-          <button class="icon-btn" id="gNext" title="Next shape" aria-label="Next shape">›</button>
+          <button class="icon-btn" id="gNext" data-i18n-title="nextShape" data-i18n-aria-label="nextShape" title="Next shape" aria-label="Next shape">›</button>
         </div>
       </div>
     </section>
 
     <section class="panel saves">
       <div class="saves-head">
-        <h2>Saved progressions</h2>
+        <h2 data-i18n="savedTitle">Saved progressions</h2>
         <form id="saveForm" class="save-form" autocomplete="off">
-          <input id="saveName" list="sectionNames" placeholder="Name it… e.g. Verse" maxlength="40">
+          <input id="saveName" list="sectionNames" data-i18n-placeholder="savePlaceholder" placeholder="Name it… e.g. Verse" maxlength="40">
           <datalist id="sectionNames">
             <option value="Intro"></option>
             <option value="Verse"></option>
@@ -136,37 +136,44 @@
             <option value="Bridge"></option>
             <option value="Outro"></option>
           </datalist>
-          <button class="btn primary" type="submit">Save current</button>
+          <button class="btn primary" type="submit" data-i18n="saveCurrent">Save current</button>
         </form>
       </div>
       <div id="savesList" class="saves-list"></div>
     </section>
+
+    <footer class="lang-footer">
+      <span data-i18n="language">Language</span>
+      <button type="button" class="lang-btn" data-lang="en" lang="en">English</button>
+      <button type="button" class="lang-btn" data-lang="es" lang="es">Español</button>
+    </footer>
   </main>
 
   <dialog id="editor">
     <form method="dialog" class="editor">
       <header>
-        <h2 id="edTitle">Edit chord</h2>
-        <button class="btn ghost" value="close" aria-label="Close">✕</button>
+        <h2 id="edTitle" data-i18n="editChord">Edit chord</h2>
+        <button class="btn ghost" value="close" data-i18n-aria-label="close" aria-label="Close">✕</button>
       </header>
-      <p class="ed-label">In this key</p>
+      <p class="ed-label" data-i18n="inThisKey">In this key</p>
       <div class="ed-grid" id="edTriads"></div>
       <div class="ed-grid" id="edSevenths"></div>
-      <p class="ed-label">Custom</p>
+      <p class="ed-label" data-i18n="custom">Custom</p>
       <div class="ed-custom">
-        <label class="field"><span>Root</span><select id="edRoot"></select></label>
-        <label class="field"><span>Type</span><select id="edQuality"></select></label>
+        <label class="field"><span data-i18n="root">Root</span><select id="edRoot"></select></label>
+        <label class="field"><span data-i18n="type">Type</span><select id="edQuality"></select></label>
         <div class="ed-preview" id="edPreview"></div>
       </div>
       <footer>
-        <button class="btn" type="button" id="edPlay">Hear it</button>
-        <button class="btn primary" value="done">Done</button>
+        <button class="btn" type="button" id="edPlay" data-i18n="hearIt">Hear it</button>
+        <button class="btn primary" value="done" data-i18n="done">Done</button>
       </footer>
     </form>
   </dialog>
 
-  <div class="toast" id="toast"><span id="toastMsg"></span><button class="toast-btn" id="toastUndo" hidden>Undo</button></div>
+  <div class="toast" id="toast"><span id="toastMsg"></span><button class="toast-btn" id="toastUndo" data-i18n="undo" hidden>Undo</button></div>
 
+  <script src="js/i18n.js"></script>
   <script src="js/theory.js"></script>
   <script src="js/generator.js"></script>
   <script src="js/audio.js"></script>

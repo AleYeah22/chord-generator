@@ -62,8 +62,11 @@
     return (flats ? FLAT_NAMES : SHARP_NAMES)[mod12(pc)];
   }
 
-  function keyName(tonic, scaleKey) {
-    return noteName(tonic, useFlats(tonic, scaleKey)) + ' ' + SCALES[scaleKey].name;
+  /** "C Major" / "C mayor" in the page language; plain = always English (used for file names). */
+  function keyName(tonic, scaleKey, plain) {
+    const name = SCALES[scaleKey].name;
+    const scale = !plain && global.I18n ? global.I18n.scaleInKey(scaleKey, name) : name;
+    return noteName(tonic, useFlats(tonic, scaleKey)) + ' ' + scale;
   }
 
   function chordName(chord, flats) {
